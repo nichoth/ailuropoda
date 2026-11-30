@@ -19,7 +19,7 @@ export interface Metadata {
     author:DID;
 }
 
-export type SignedMetadata = Metadata & { signature:string }
+export type SignedMetadata = Metadata&{ signature:string }
 
 /**
  * A simple identity object containing user info.
@@ -61,16 +61,16 @@ export async function create (
     }
 ):Promise<SignedPost> {
     const metadata:Partial<SignedMetadata> = {
-        timestamp: ts(),
-        proof: toString(
+        timestamp:ts(),
+        proof:toString(
             blake3(new TextEncoder().encode(stringify(opts.content))),
             'base64pad'
         ),
-        author: user.did,
-        prev: opts.prev?.metadata.key || null,  // hash of the previous message
-        lipmaalink: opts.limpaalink,
-        username: user.username,
-        seq: (opts.prev?.metadata.seq || 0) + 1,
+        author:user.did,
+        prev:opts.prev?.metadata.key || null,  // hash of the previous message
+        lipmaalink:opts.limpaalink,
+        username:user.username,
+        seq:(opts.prev?.metadata.seq || 0) + 1,
     }
 
     metadata.signature = await keys.signAsString(stringify(metadata))
@@ -80,8 +80,8 @@ export async function create (
     )
 
     return {
-        metadata: { ...metadata, key } as SignedMetadata,
-        content: opts.content
+        metadata:{ ...metadata, key } as SignedMetadata,
+        content:opts.content
     }
 }
 
@@ -116,8 +116,8 @@ export async function isValid (msg:SignedPost):Promise<boolean> {
 export async function verifyLipmaas ({
     messageFromKey
 }:{
-    messageFromKey:(key:string)=>Promise<SignedPost>
-}, msg:SignedPost, path?:number[]):Promise<{ isOk: boolean, path:number[] }> {
+    messageFromKey:(key:string) => Promise<SignedPost>
+}, msg:SignedPost, path?:number[]):Promise<{ isOk:boolean, path:number[] }> {
     // find the shortest path to the first message
 
     path = (path || []).concat(msg.metadata.seq)
@@ -130,13 +130,13 @@ export async function verifyLipmaas ({
 
     // check the message signature
     const isOk = await isValid(msg)
-    if (!isOk) return { isOk: false, path }
+    if (!isOk) return { isOk:false, path }
 
     // we are at the first message
     if (!msg.metadata.lipmaalink) {
         return {
             // be sure there is not an invalid sequence
-            isOk: isOk && msg.metadata.seq <= 1,
+            isOk:isOk && msg.metadata.seq <= 1,
             path
         }
     }
@@ -149,7 +149,7 @@ export async function verifyLipmaas ({
 export async function createBatch (
     user:Identity,
     keys:EccKeys,
-    opts: {
+    opts:{
         getKeyFromIndex:(i:number, msgs:SignedPost[]) => Promise<string|null>
     },
     msgs:{
@@ -177,9 +177,9 @@ export async function createBatch (
 
     const newMsg = await create(user, keys, {
         ...msg!,
-        seq: out.length,
-        prev: out[out.length - 1] || null,
-        limpaalink: lipmaaKey
+        seq:out.length,
+        prev:out[out.length - 1] || null,
+        limpaalink:lipmaaKey
     })
 
     out.push(newMsg)
@@ -216,10 +216,10 @@ export async function append (
     const newSeq = opts.prev.metadata.seq + 1
     const lipmaaNumber = lipmaaLink(newSeq)
     const newMsg = await create(user, keys, {
-        seq: newSeq,
-        content: opts.content,
-        prev: opts.prev,
-        limpaalink: (await opts.getBySeq(lipmaaNumber)).metadata.key
+        seq:newSeq,
+        content:opts.content,
+        prev:opts.prev,
+        limpaalink:(await opts.getBySeq(lipmaaNumber)).metadata.key
     })
 
     return newMsg

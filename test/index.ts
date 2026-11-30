@@ -1,14 +1,16 @@
 import { test } from '@substrate-system/tapzero'
+import type {
+    SignedPost,
+    Identity
+} from '../src/index.js'
 import {
     create as createMsg,
-    SignedPost,
     lipmaaLink,
     createBatch,
     getLipmaaPath,
     isValid,
     verifyLipmaas,
     append,
-    Identity,
     EccKeys
 } from '../src/index.js'
 
@@ -19,8 +21,8 @@ test('setup', async t => {
     alicesKeys = await EccKeys.create()
 
     alice = {
-        did: alicesKeys.DID,
-        username: 'alice'
+        did:alicesKeys.DID,
+        username:'alice'
     }
 
     t.ok(alice, 'create an identity')
@@ -32,10 +34,10 @@ test('create a new message', async t => {
         alice,
         alicesKeys,
         {
-            seq: 1,
-            prev: null,
-            content: {
-                text: 'hello'
+            seq:1,
+            prev:null,
+            content:{
+                text:'hello'
             }
         }
     )
@@ -47,7 +49,7 @@ let lipmaas:{ lipmaa:number, n:number }[]
 test('get limpaa links', t => {
     const arr = [...Array(41).keys()]  // 40 messages
     lipmaas = arr.map(n => {
-        return { lipmaa: lipmaaLink(n), n }
+        return { lipmaa:lipmaaLink(n), n }
     })
 
     console.log('lipmaas', lipmaas)
@@ -77,15 +79,15 @@ let list:SignedPost[]
 let list2:SignedPost[]
 test('create a linked list', async t => {
     const newMsgs = [
-        { content: { text: 'hello 1' } },
-        { content: { text: 'hello 2' } },
-        { content: { text: 'hello 3' } },
-        { content: { text: 'hello 4' } },
-        { content: { text: 'hello 5' } }
+        { content:{ text:'hello 1' } },
+        { content:{ text:'hello 2' } },
+        { content:{ text:'hello 3' } },
+        { content:{ text:'hello 4' } },
+        { content:{ text:'hello 5' } }
     ]
 
     list = await createBatch(alice, alicesKeys, {
-        getKeyFromIndex: getKey
+        getKeyFromIndex:getKey
     }, newMsgs)
 
     console.log('**the list**', list)
@@ -96,12 +98,12 @@ test('create a linked list', async t => {
         'should have the right links')
 
     const arr = ([...Array(41).keys()]).map(i => {
-        return { content: { text: 'hello ' + i } }
+        return { content:{ text:'hello ' + i } }
     })
 
     // create a list with 40 items
     list2 = await createBatch(alice, alicesKeys, {
-        getKeyFromIndex: getKey
+        getKeyFromIndex:getKey
     }, arr)
 
     t.equal(list2[39].metadata.lipmaalink, list2[12].metadata.key,
@@ -121,9 +123,9 @@ test('verify messages', async t => {
     const notOk = await isValid(
         {
             ...post,
-            metadata: {
+            metadata:{
                 ...post.metadata,
-                signature: post.metadata.signature + 'abc'
+                signature:post.metadata.signature + 'abc'
             }
         }
     )
@@ -145,7 +147,7 @@ test('verify lipmaa links', async t => {
     t.ok(isOk, 'should verify message 40')
     t.deepEqual(path, [40, 13, 4, 1], 'should return the expected path')
 
-    const { isOk: isOk2, path: path2 } = await verifyLipmaas({
+    const { isOk:isOk2, path:path2 } = await verifyLipmaas({
         messageFromKey
     }, list2[24])
     t.ok(isOk2, 'should verify message 26')
@@ -166,21 +168,21 @@ test('verify lipmaa links', async t => {
 test('append a message', async t => {
     // create 39 messages
     const msgs = ([...Array(39).keys()]).map(n => {
-        return { content: { text: 'hello ' + (n + 1) } }
+        return { content:{ text:'hello ' + (n + 1) } }
     })
 
     const list = await createBatch(alice, alicesKeys, {
-        getKeyFromIndex: async (i, msgs) => {
+        getKeyFromIndex:async (i, msgs) => {
             return msgs[i].metadata.key
         },
     }, msgs)
 
     const newMsg = await append(alice, alicesKeys, {
-        getBySeq: async (seq) => {
+        getBySeq:async (seq) => {
             return list[seq - 1]
         },
-        prev: list[list.length - 1],
-        content: { text: 'hello 40' }
+        prev:list[list.length - 1],
+        content:{ text:'hello 40' }
     })
 
     const msg13 = list[12]
@@ -191,7 +193,7 @@ test('append a message', async t => {
     t.deepEqual(path, [1, 4, 13], 'should have the right path from message 40')
 
     const { isOk } = await verifyLipmaas({
-        messageFromKey: async (key:string) => {
+        messageFromKey:async (key:string) => {
             return list.find(msg => {
                 return msg.metadata.key === key
             }) as SignedPost
@@ -203,46 +205,46 @@ test('append a message', async t => {
 
 function expectedLipmas () {
     return [
-        { lipmaa: 0, n: 0 },
-        { lipmaa: 0, n: 1 },
-        { lipmaa: 1, n: 2 },
-        { lipmaa: 2, n: 3 },
-        { lipmaa: 1, n: 4 },
-        { lipmaa: 4, n: 5 },
-        { lipmaa: 5, n: 6 },
-        { lipmaa: 6, n: 7 },
-        { lipmaa: 4, n: 8 },
-        { lipmaa: 8, n: 9 },
-        { lipmaa: 9, n: 10 },
-        { lipmaa: 10, n: 11 },
-        { lipmaa: 8, n: 12 },
-        { lipmaa: 4, n: 13 },
-        { lipmaa: 13, n: 14 },
-        { lipmaa: 14, n: 15 },
-        { lipmaa: 15, n: 16 },
-        { lipmaa: 13, n: 17 },
-        { lipmaa: 17, n: 18 },
-        { lipmaa: 18, n: 19 },
-        { lipmaa: 19, n: 20 },
-        { lipmaa: 17, n: 21 },
-        { lipmaa: 21, n: 22 },
-        { lipmaa: 22, n: 23 },
-        { lipmaa: 23, n: 24 },
-        { lipmaa: 21, n: 25 },
-        { lipmaa: 13, n: 26 },
-        { lipmaa: 26, n: 27 },
-        { lipmaa: 27, n: 28 },
-        { lipmaa: 28, n: 29 },
-        { lipmaa: 26, n: 30 },
-        { lipmaa: 30, n: 31 },
-        { lipmaa: 31, n: 32 },
-        { lipmaa: 32, n: 33 },
-        { lipmaa: 30, n: 34 },
-        { lipmaa: 34, n: 35 },
-        { lipmaa: 35, n: 36 },
-        { lipmaa: 36, n: 37 },
-        { lipmaa: 34, n: 38 },
-        { lipmaa: 26, n: 39 },
-        { lipmaa: 13, n: 40 }
+        { lipmaa:0, n:0 },
+        { lipmaa:0, n:1 },
+        { lipmaa:1, n:2 },
+        { lipmaa:2, n:3 },
+        { lipmaa:1, n:4 },
+        { lipmaa:4, n:5 },
+        { lipmaa:5, n:6 },
+        { lipmaa:6, n:7 },
+        { lipmaa:4, n:8 },
+        { lipmaa:8, n:9 },
+        { lipmaa:9, n:10 },
+        { lipmaa:10, n:11 },
+        { lipmaa:8, n:12 },
+        { lipmaa:4, n:13 },
+        { lipmaa:13, n:14 },
+        { lipmaa:14, n:15 },
+        { lipmaa:15, n:16 },
+        { lipmaa:13, n:17 },
+        { lipmaa:17, n:18 },
+        { lipmaa:18, n:19 },
+        { lipmaa:19, n:20 },
+        { lipmaa:17, n:21 },
+        { lipmaa:21, n:22 },
+        { lipmaa:22, n:23 },
+        { lipmaa:23, n:24 },
+        { lipmaa:21, n:25 },
+        { lipmaa:13, n:26 },
+        { lipmaa:26, n:27 },
+        { lipmaa:27, n:28 },
+        { lipmaa:28, n:29 },
+        { lipmaa:26, n:30 },
+        { lipmaa:30, n:31 },
+        { lipmaa:31, n:32 },
+        { lipmaa:32, n:33 },
+        { lipmaa:30, n:34 },
+        { lipmaa:34, n:35 },
+        { lipmaa:35, n:36 },
+        { lipmaa:36, n:37 },
+        { lipmaa:34, n:38 },
+        { lipmaa:26, n:39 },
+        { lipmaa:13, n:40 }
     ]
 }
